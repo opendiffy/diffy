@@ -58,6 +58,11 @@ function App() {
     });
   }, [epsRes.data]);
 
+  const visibleEndpoints = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? endpointSummaries.filter((e) => e.path.toLowerCase().includes(q)) : endpointSummaries;
+  }, [endpointSummaries, search]);
+
   // Default endpoint selection
   useEffect(() => {
     if (!endpointName && endpointSummaries.length) {
@@ -94,14 +99,14 @@ function App() {
           {view === 'overview' && activeRun && (
             <OverviewView
               run={activeRun}
-              endpoints={endpointSummaries}
+              endpoints={visibleEndpoints}
               onOpenEndpoint={openEndpoint}
               onOpenView={(v) => dispatch(setView(v))}
             />
           )}
           {view === 'endpoints' && (
             <EndpointsWorkspace
-              endpoints={endpointSummaries}
+              endpoints={visibleEndpoints}
               selected={endpointName}
               onSelectEndpoint={(p) => dispatch(selectEndpoint(p))}
               activeField={fieldPrefix}
